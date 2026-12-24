@@ -1,0 +1,64 @@
+{
+  "name": "dsh-webdesk",
+  "version": "1.3.1",
+  "description": "Shared desktop web workspace for DeepSeek Harness with resizable split views and local chat Markdown export.",
+  "type": "module",
+  "author": "Yidien",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Yidien/dsh-webdesk.git"
+  },
+  "homepage": "https://github.com/Yidien/dsh-webdesk#readme",
+  "bugs": "https://github.com/Yidien/dsh-webdesk/issues",
+  "keywords": [
+    "deepseek-harness",
+    "dsh",
+    "dsh-plugin",
+    "webview",
+    "split-screen",
+    "markdown"
+  ],
+  "engines": {
+    "dsh": "^0.3.0-rc.5"
+  },
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  },
+  "scripts": {
+    "test": "node --check client.js && node --check index.js && node test.mjs"
+  },
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg",
+    "./package.json": "./package.json",
+    "./cordis.patch.yml": "./cordis.patch.yml"
+  },
+  "files": [
+    "index.js",
+    "client.js",
+    "locale/en.json",
+    "locale/zh.json",
+    "icon.svg",
+    "cordis.patch.yml",
+    "README.md",
+    "LICENSE",
+    "test.mjs"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-conversation",
+        "@deepseek-ai/dsh-client-ui-sidebar-right"
+      ]
+    }
+  }
+}
