@@ -543,11 +543,11 @@ window.__ModuleLoader__.load({
     }
     // Session tabs own geometry only. Moving a webview between parents would detach its guest.
     function Anchor({ sessionId, useTabInfo, attach }) {
-      const { tab } = useTabInfo(),
+      const { tab, panel } = useTabInfo(),
         ref = React.useRef(null);
       React.useLayoutEffect(() => {
-        if (tab.visible) return attach(sessionId, ref.current);
-      }, [sessionId, tab.visible, attach]);
+        if (tab.visible) return attach(sessionId, ref.current, tab.id, tab.signal, panel.isFloating);
+      }, [sessionId, tab.visible, tab.id, tab.signal, panel.isFloating, attach]);
       return h('div', { ref, style: { width: '100%', height: '100%' } });
     }
     function Surface({ desk, t }) {
@@ -1018,20 +1018,47 @@ window.__ModuleLoader__.load({
                 : 'trio',
           });
         };
-        const attach = (id, target) => {
+        function maySplit(expanded, kind, existing, tabId) {
+          return expanded && kind === 'subagentchat' && existing.length === 1 && existing[0].tabId === tabId;
+        }
+        function mayFollow(expanded, tabs, id) {
+          return !expanded && !tabs.some((t) => t.sessionId === id && t.kind !== 'guide');
+        }
+        // Move only our anchor. Never ask openTab to fall back onto the transcript.
+        const desks = (id) => side.openTabs.getSnapshot().filter((t) => t.sessionId === id && t.kind === 'webdesk');
+        let pending;
+        const attach = (id, target, tabId, signal, floating) => {
           if (side.mounted.getSnapshot() !== id) return;
-          follow = true;
+          cancelAnimationFrame(pending);
+          follow = !floating;
           update({ target, started: true });
           return () => {
-            if (snapshot.target === target) {
-              update({ target: null });
-              if (side.mounted.getSnapshot() === id) follow = false;
-            }
+            if (snapshot.target !== target) return;
+            update({ target: null });
+            if (side.mounted.getSnapshot() !== id) return;
+            follow = false;
+            if (floating || signal.aborted) return;
+            pending = requestAnimationFrame(() => {
+              if (snapshot.target || signal.aborted || side.mounted.getSnapshot() !== id) return;
+              try {
+                const child = side.active();
+                if (!maySplit(side.isExpanded(), child?.kind, desks(id), tabId)) return;
+                const paneId = side.split();
+                if (paneId === undefined) return;
+                const seed = side.active();
+                side.openTab('webdesk', seed?.kind === 'guide' ? { replaceTab: seed.id } : { paneId });
+                if (desks(id).some((t) => t.tabId !== tabId)) side.close(tabId);
+                side.focus(child.id);
+              } catch (error) {
+                console.warn('WebDesk: split unavailable', error);
+              }
+            });
           };
         };
         ctx.effect(() => {
           let frame;
           const stop = side.mounted.subscribe(() => {
+            cancelAnimationFrame(pending);
             cancelAnimationFrame(frame);
             const id = side.mounted.getSnapshot();
             if (!follow || !id) return;
@@ -1043,6 +1070,9 @@ window.__ModuleLoader__.load({
                 return;
               }
               try {
+                if (!mayFollow(side.isExpanded(), side.openTabs.getSnapshot(), id)) {
+                  return;
+                }
                 side.openTab('webdesk');
               } catch {
                 if (--left) frame = requestAnimationFrame(reveal);
@@ -1052,6 +1082,7 @@ window.__ModuleLoader__.load({
           });
           return () => {
             stop();
+            cancelAnimationFrame(pending);
             cancelAnimationFrame(frame);
           };
         });
@@ -1064,7 +1095,14 @@ window.__ModuleLoader__.load({
             return;
           }
           desk.select(mode);
-          side.openTab('webdesk');
+          if (snapshot.target) return;
+          const existing = desks(side.mounted.getSnapshot())[0];
+          if (existing) {
+            if (!side.isExpanded()) side.toggleExpanded();
+            side.focus(existing.tabId);
+          } else {
+            side.openTab('webdesk', { preferNewPane: side.isExpanded() && side.active()?.kind === 'subagentchat' });
+          }
         };
         ctx.effect(() =>
           ctx.sidebarRightTabs.register({

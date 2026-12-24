@@ -3,6 +3,19 @@ import { runInNewContext } from 'node:vm';
 import assert from 'node:assert/strict';
 const source = readFileSync(new URL('client.js', import.meta.url), 'utf8');
 const part = (from, to) => source.slice(source.indexOf(from), source.indexOf(to, source.indexOf(from)));
+const { maySplit, mayFollow } = runInNewContext(part('function maySplit(', '// Move only') + '({maySplit,mayFollow})');
+const tabs = [{ sessionId: 'a', tabId: 'desk' }];
+assert(maySplit(true, 'subagentchat', tabs, 'desk'));
+assert(!maySplit(false, 'subagentchat', tabs, 'desk'));
+assert(!maySplit(true, 'browser', tabs, 'desk'));
+assert(!maySplit(true, 'subagentchat', [], 'desk'));
+assert(!maySplit(true, 'subagentchat', tabs, 'other'));
+assert(!maySplit(true, 'subagentchat', [...tabs, ...tabs], 'desk'));
+assert(mayFollow(false, tabs, 'b'));
+assert(!mayFollow(false, tabs, 'a'));
+assert(!mayFollow(true, [], 'a'));
+assert(mayFollow(false, [{ sessionId: 'a', kind: 'guide' }], 'a'));
+assert(!mayFollow(false, [{ sessionId: 'a', kind: 'subagentchat' }], 'a'));
 const { cells, exchange, normalize, fixed, validSite } = runInNewContext(
   [
     part('const icons', 'function Bar('),
