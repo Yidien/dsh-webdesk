@@ -1,23 +1,26 @@
-# WebDesk · DSH 网页工作台
+# WebDesk · DSH 独立网页工作台
 
-在 DeepSeek Harness 桌面版的右侧同时查看几个网站。左边切换 DSH 会话，右边复用已经打开的页面。适合把一条主对话、另一家模型的讨论和 GitHub Issue 放在一起对照。
-
-**同一桌面窗口中的所有会话和工作区共享页面**，包括已登录的内容。用于不同客户或账号时请勿把工作区当作隔离边界。收起右栏只隐藏页面，不会退出账号。
-
-**与子智能体并排**：当子智能体对话切走正在显示的 WebDesk 时，工作台会尝试移到右侧新窗格。空间不足或已有两个窗格时，优先显示子智能体，点 WebDesk 标签即可回来。切换会话只自动跟随到空白右栏，不替换已有标签。
-
-主动点击工作台入口时，以你的选择为准：无法分栏时会切换到工作台标签，子智能体对话仍保留在标签栏。
+**1.5.0 迁移说明：仅 Windows x64 桌面版，需另装 Electron 运行时。** 右上角四格按钮或 `/webdesk` 打开或唤回一个独立窗口，支持拖到副屏。贴靠右侧也是系统窗口，不占 DSH 侧栏。需要内嵌版请继续使用 `dsh-webdesk@1.3.2`。不修改 DSH 本体。
 
 ## 安装
 
-面向 DSH Desktop `^0.3.0-rc.5`，基于 Windows 桌面环境开发。下载 [Release](https://github.com/Yidien/dsh-webdesk/releases) 中的 `.tgz` 并解压，在插件管理器中安装包含 `package.json` 的 `package` 目录，保留该目录。也可以直接安装克隆的仓库根目录。无需构建。已装本地试用版的用户请先停用旧版，避免重复注册。
+1. 在 Windows PowerShell 中使用 Node 22+ 和 npm 安装一次固定版本的运行时（会从 npm 和 Electron 发行站点下载）：
+
+```powershell
+$dir = Join-Path $env:LOCALAPPDATA 'WebDeskRuntime'
+npm.cmd install --prefix $dir --no-save electron@44.10.2
+node -p "require(process.argv[1])" "$dir\node_modules\electron"
+```
+
+2. 在 DSH Desktop `^0.3.0-rc.5` 插件管理器安装 `dsh-webdesk@1.5.0`，或从 GitHub Release 解包后安装 `package` 目录。先停用其他 WebDesk 副本。无需修改 DSH 安装包。若运行时所在路径含非英文字符，部分 Windows 环境可能无法启动。
+3. 点击右上角四格图标。所有会话共用同一工作台，首次需重新登录。网站可能限制嵌入登录、弹窗或下载。独立分区位于 `%APPDATA%\DSH-WebDesk-Standalone\profile`，不会同步旧版登录、草稿和布局。关闭程序不保证恢复草稿，退出 DSH 不自动关闭工作台。
 
 ## 操作
 
-1. 会话右上角选择 ChatGPT、Gemini、DeepSeek、GitHub Issues、Gmail，或直接点三格图标。默认三格是左侧主位和右侧两格。布局使用当前顺序的前几个站点，Gmail 默认不会随四屏打开。
+1. 工作台内可选择 ChatGPT、Gemini、DeepSeek、GitHub Issues 和 Gmail，默认一主两辅。
 2. 工作台内切换双栏、一主两辅、四屏、一主三辅。拖动 `⠿` 换位，双击放大或还原；用站名下拉框换入未显示的网站。拖分隔线调大小，双击恢复比例。一主三辅的右侧三格等高。
-3. 设置中可修改五个快捷位，另加七个 HTTPS 站点。改网址会重新加载该页。名称、首页、顺序和尺寸写入 DSH 当前来源的 localStorage，请勿填写带有令牌的 URL。
-4. 在支持的聊天页点 **MD**，核对纯文本预览后下载或复制。只在点击时借助桌面 WebView 读取 ChatGPT、Gemini 或 DeepSeek 当前已加载的消息 DOM，不导出 Gmail。滚动加载、页面改版、附件、公式和流式输出可能导致缺漏；下载受限时请复制。预览不发送给模型。
+3. 设置中可修改五个快捷位，另加七个 HTTPS 站点。改网址会重新加载该页。名称、首页、顺序和尺寸写入 独立窗口的 localStorage，请勿填写带有令牌的 URL。
+4. 等回答完成后点 **MD**。Gemini 和 DeepSeek 会先到最新消息，再逐屏上翻并拼接历史，最长约 90 秒；中途可点「停止」预览已收集部分。期间请勿切换该网站的对话。结束后会尽量恢复阅读位置。ChatGPT 仅读取当前已加载消息。只在点击后读取页面，不导出 Gmail，不发送给模型。到达顶部不保证完整，网站折叠内容、延迟加载、重复消息、附件及公式可能影响结果，请核对首尾后复制或下载。
 
 ## 使用场景：ChatGPT × Gemini 跨模型协作
 
@@ -37,10 +40,16 @@ WebDesk 的初衷之一，是把 **ChatGPT、Gemini、GitHub Issues 与 Gmail** 
 
 ## 边界与验证
 
-- 使用 DSH 桌面浏览器桥接和首次打开时的工作区分区，不读取系统浏览器 Cookie，不持久化登录。退出应用或重载可能丢失页面；网站可能拒绝嵌入登录。普通浏览器版仅降级为右栏浏览器标签，不能保证跨站嵌入。
-- 第三方网页直接访问各自服务。插件无后台采集、宿主命令、安装脚本、原生程序或运行时依赖。旧版独立伴随窗口不包含在公开包中。
-- `npm test` 检查脚本语法、地址、布局交换和导出范围，不替代真实账号、下载及跨会话切换测试。遇到兼容问题请附 DSH 版本、系统、布局及脱敏错误，不要粘贴登录数据。
+插件只注册固定启动命令和顶栏入口。网站直接连接各自服务，不读取其他浏览器 Cookie。所有工作区共享独立窗口账号；请只添加可信地址。保留的内嵌源码不挂载。安装包只包含前端构建产物及源码，不含 Electron 二进制、个人配置或安装脚本。
+
+开发：`npm ci`、`npm run build`、`npm test`。在项目根目录运行离线迁移测试：
+
+```powershell
+& "$env:LOCALAPPDATA\WebDeskRuntime\node_modules\electron\dist\electron.exe" ./app --self-test | Out-Host
+```
+
+自检使用三个本地测试页面，验证窗口迁移、草稿及单实例，不验证真实账号登录。
 
 ## English
 
-WebDesk is a community plugin for DeepSeek Harness Desktop. Install the unpacked release or repository folder in Plugin Manager. Open the session header icons to compare up to four sites, drag to swap, resize dividers, or preview loaded chat messages as Markdown. All sessions and workspaces in one window share the same pages and sign-in context. Use only trusted HTTPS home pages. Site compatibility, full chat history and sign-in persistence are not guaranteed. No native launcher or install scripts.
+Windows x64 only. Install the separate Electron runtime using the PowerShell commands above before installing the plugin. The header button opens or focuses one standalone workspace with its own persistent profile. No DSH patches or cookie import. Keep version 1.3.2 for embedded mode.

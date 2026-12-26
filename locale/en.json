@@ -1,6 +1,1 @@
-{
-  "meta": {
-    "title": "Web desk",
-    "description": "Share sites across desktop sessions, arrange panes and export loaded chat messages locally. Sign-in ends on exit."
-  }
-}
+{"meta": {"title": "Web desk", "description": "Open or focus the standalone WebDesk window with its own browsing profile."}}
