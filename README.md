@@ -1,6 +1,6 @@
 # WebDesk · DSH 独立网页工作台
 
-**1.5.0 迁移说明：仅 Windows x64 桌面版，需另装 Electron 运行时。** 右上角四格按钮或 `/webdesk` 打开或唤回一个独立窗口，支持拖到副屏。贴靠右侧也是系统窗口，不占 DSH 侧栏。需要内嵌版请继续使用 `dsh-webdesk@1.3.2`。不修改 DSH 本体。
+**1.5.1：适配 DSH `^0.4.0-rc.2`，仅 Windows x64 桌面版，需另装 Electron 运行时。** 右上角四格按钮或 `/webdesk` 打开或唤回一个独立窗口，支持拖到副屏。贴靠右侧也是系统窗口，不占 DSH 侧栏。仍在 DSH `^0.3.0-rc.5` 的用户请保留独立版 `dsh-webdesk@1.5.0` 或内嵌版 `dsh-webdesk@1.3.2`。不修改 DSH 本体。
 
 ## 安装
 
@@ -12,7 +12,7 @@ npm.cmd install --prefix $dir --no-save electron@44.10.2
 node -p "require(process.argv[1])" "$dir\node_modules\electron"
 ```
 
-2. 在 DSH Desktop `^0.3.0-rc.5` 插件管理器安装 `dsh-webdesk@1.5.0`，或从 GitHub Release 解包后安装 `package` 目录。先停用其他 WebDesk 副本。无需修改 DSH 安装包。若运行时所在路径含非英文字符，部分 Windows 环境可能无法启动。
+2. 在 DSH Desktop `^0.4.0-rc.2` 插件管理器安装 `dsh-webdesk@1.5.1`，或从 GitHub Release 解包后安装 `package` 目录。先停用其他 WebDesk 副本。无需修改 DSH 安装包。若运行时所在路径含非英文字符，部分 Windows 环境可能无法启动。
 3. 点击右上角四格图标。所有会话共用同一工作台，首次需重新登录。网站可能限制嵌入登录、弹窗或下载。独立分区位于 `%APPDATA%\DSH-WebDesk-Standalone\profile`，不会同步旧版登录、草稿和布局。关闭程序不保证恢复草稿，退出 DSH 不自动关闭工作台。
 
 ## 操作
@@ -52,4 +52,4 @@ WebDesk 的初衷之一，是把 **ChatGPT、Gemini、GitHub Issues 与 Gmail** 
 
 ## English
 
-Windows x64 only. Install the separate Electron runtime using the PowerShell commands above before installing the plugin. The header button opens or focuses one standalone workspace with its own persistent profile. No DSH patches or cookie import. Keep version 1.3.2 for embedded mode.
+Windows x64 only. WebDesk 1.5.1 targets DSH `^0.4.0-rc.2`. Install the separate Electron runtime using the PowerShell commands above before installing the plugin. The header button opens or focuses one standalone workspace with its own persistent profile. No DSH patches or cookie import. On DSH `^0.3.0-rc.5`, keep 1.5.0 for standalone mode or 1.3.2 for embedded mode.

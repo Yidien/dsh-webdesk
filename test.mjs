@@ -1,6 +1,16 @@
 import { readFileSync } from 'node:fs';
 import { runInNewContext } from 'node:vm';
 import assert from 'node:assert/strict';
+const manifest=JSON.parse(readFileSync(new URL('package.json',import.meta.url),'utf8'));
+assert.equal(manifest.engines.dsh,'^0.4.0-rc.2');
+const launcher=readFileSync(new URL(manifest.exports['./client'],import.meta.url),'utf8');
+assert(launcher.includes("'remote:commands'") && !launcher.includes("'remote.commands'"));
+assert(launcher.includes("ctx.remote.commands.execute(id,'/webdesk',[])"));
+assert(launcher.includes("'conversation.session.header.utilities'"));
+const {apply}=await import('./index.js');
+let command;apply({commands:{register:c=>command=c}});
+assert.equal(command.name,'webdesk');
+assert.equal((await command.handler({rawInput:'--unexpected'})).kind,'error');
 const source=readFileSync(new URL('client.js',import.meta.url),'utf8');
 const part=(from,to)=>source.slice(source.indexOf(from),source.indexOf(to,source.indexOf(from)));
 assert(!/side\.(float|dock|split|openContent)\(|subagentchat|floatTasks|side\.mounted\.subscribe|remote.commands.execute/.test(source));

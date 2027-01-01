@@ -1,6 +1,6 @@
 {
   "name": "dsh-webdesk",
-  "version": "1.5.0",
+  "version": "1.5.1",
   "description": "Standalone multi-site workspace for DeepSeek Harness Desktop on Windows. Requires a separate Electron runtime.",
   "type": "module",
   "author": "Yidien",
@@ -20,7 +20,7 @@
     "markdown"
   ],
   "engines": {
-    "dsh": "^0.3.0-rc.5"
+    "dsh": "^0.4.0-rc.2"
   },
   "publishConfig": {
     "access": "public",
